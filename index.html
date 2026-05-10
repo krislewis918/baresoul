@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BareSoul × OnPoint — TikTok Shop US Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0e0c0a;
+    --bg2: #161310;
+    --bg3: #1e1a16;
+    --bg4: #261f18;
+    --gold: #c9a96e;
+    --gold-light: #e8cc99;
+    --gold-dim: #8a6f47;
+    --rose: #e8a598;
+    --rose-dim: #9e6358;
+    --cream: #f0e6d3;
+    --muted: #7a6e63;
+    --text: #e8ddd0;
+    --text2: #b8a898;
+    --green: #7eb89a;
+    --red: #d97777;
+    --border: rgba(201,169,110,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(14,12,10,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-logo {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--bg);
+  }
+
+  .nav-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.3px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .nav-links a:hover {
+    color: var(--gold);
+    background: rgba(201,169,110,0.08);
+  }
+
+  .nav-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(201,169,110,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    color: var(--cream);
+  }
+
+  .hero-title span {
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text2);
+    max-width: 600px;
+    margin-bottom: 48px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  /* ── KPI ROW ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .kpi-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: fadeUp 0.6s both;
+  }
+
+  .kpi-card:hover {
+    border-color: rgba(201,169,110,0.35);
+    transform: translateY(-2px);
+  }
+
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity: 0.5;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .kpi-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .kpi-desc {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .kpi-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  .badge-green { background: rgba(126,184,154,0.15); color: var(--green); }
+  .badge-red { background: rgba(217,119,119,0.15); color: var(--red); }
+  .badge-gold { background: rgba(201,169,110,0.15); color: var(--gold); }
+
+  /* ── SECTION ── */
+  section {
+    padding: 60px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .section-title span {
+    color: var(--gold);
+  }
+
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .section-note {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    max-width: 300px;
+  }
+
+  /* ── GRID LAYOUTS ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+  @media (max-width: 900px) {
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    nav { padding: 0 20px; }
+    section { padding: 40px 20px; }
+    .hero { padding: 60px 20px 40px; }
+    .nav-links { display: none; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ── CHART CARDS ── */
+  .chart-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .chart-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 280px;
+  }
+
+  .chart-wrap-tall {
+    position: relative;
+    height: 360px;
+  }
+
+  /* ── SKU TABLE ── */
+  .sku-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .sku-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeUp 0.5s both;
+  }
+
+  .sku-card:hover {
+    border-color: rgba(201,169,110,0.3);
+    background: var(--bg4);
+  }
+
+  .sku-card.hero-sku {
+    border-color: rgba(201,169,110,0.4);
+    background: linear-gradient(135deg, var(--bg4) 0%, rgba(201,169,110,0.06) 100%);
+  }
+
+  .sku-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sku-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cream);
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .sku-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .sku-meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sku-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  .tag-body { background: rgba(232,165,152,0.15); color: var(--rose); }
+  .tag-ua { background: rgba(126,184,154,0.15); color: var(--green); }
+  .tag-hair { background: rgba(201,169,110,0.15); color: var(--gold); }
+  .tag-bundle { background: rgba(255,255,255,0.08); color: var(--text2); }
+  .tag-lips { background: rgba(216,120,180,0.15); color: #d88bc8; }
+  .tag-hero { background: rgba(201,169,110,0.2); color: var(--gold-light); }
+
+  .sku-usp {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── CATEGORY FILTER ── */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .filter-btn {
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--cream);
+  }
+
+  /* ── OPTIONS TABLE ── */
+  .options-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .options-table th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg3);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .options-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(201,169,110,0.06);
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .options-table tr:last-child td { border-bottom: none; }
+  .options-table tr:hover td { background: var(--bg3); }
+
+  .options-table tr.best td { background: rgba(201,169,110,0.06); }
+  .options-table tr.best td:first-child { border-left: 2px solid var(--gold); }
+
+  .opt-name {
+    font-weight: 600;
+    color: var(--cream);
+  }
+
+  .opt-strategy {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .opt-gmv {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+  }
+
+  .opt-pnl-neg { color: var(--red); font-family: 'DM Mono', monospace; }
+  .opt-pnl-pos { color: var(--green); font-family: 'DM Mono', monospace; }
+
+  .best-badge {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    background: rgba(201,169,110,0.2);
+    color: var(--gold);
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ── COST BREAKDOWN ── */
+  .cost-bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cost-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cost-label {
+    font-size: 12px;
+    color: var(--text2);
+    width: 160px;
+    flex-shrink: 0;
+  }
+
+  .cost-bar-outer {
+    flex: 1;
+    background: var(--bg3);
+    border-radius: 3px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .cost-bar-inner {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .cost-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    width: 40px;
+    text-align: right;
+  }
+
+  /* ── SCENARIO CARDS ── */
+  .scenario-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .scenario-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .scenario-card:hover { transform: translateY(-3px); }
+  
+  .scenario-card.highlight {
+    border-color: rgba(201,169,110,0.4);
+    background: linear-gradient(180deg, rgba(201,169,110,0.06) 0%, var(--bg3) 100%);
+  }
+
+  .scenario-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .scenario-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1;
+  }
+
+  .scenario-value.pos { color: var(--green); }
+  .scenario-value.neg { color: var(--red); }
+  .scenario-value.gold { color: var(--gold); }
+
+  .scenario-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+
+  .scenario-params {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .scenario-param {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .scenario-param span:last-child {
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── PHASE ROADMAP ── */
+  .phases {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .phase-item {
+    padding: 24px 20px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .phase-item:last-child { border-right: none; }
+
+  .phase-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--gold-dim);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .phase-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+
+  .phase-period {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 12px;
+  }
+
+  .phase-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .phase-items li {
+    font-size: 11px;
+    color: var(--text2);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.4;
+  }
+
+  .phase-items li::before {
+    content: '·';
+    color: var(--gold-dim);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 30px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 40px;
+  }
+
+  .footer-left {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer-right {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  .stagger-3 { animation-delay: 0.15s; }
+  .stagger-4 { animation-delay: 0.2s; }
+  .stagger-5 { animation-delay: 0.25s; }
+  .stagger-6 { animation-delay: 0.3s; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 40px;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  /* ── TOOLTIP ── */
+  .tooltip-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  /* ── INFO ROW ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .info-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .info-item-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .info-item-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cream);
+  }
+
+  .info-item-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── CHANNEL TABLE ── */
+  .channel-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">B</div>
+    <div class="nav-title">BareSoul × OnPoint</div>
+  </div>
+  <div class="nav-links">
+    <a href="#overview">Overview</a>
+    <a href="#sku">SKUs</a>
+    <a href="#revenue">Revenue</a>
+    <a href="#options">Options</a>
+    <a href="#scenarios">Scenarios</a>
+    <a href="#roadmap">Roadmap</a>
+  </div>
+  <div class="nav-badge">TikTok Shop US · FY2026</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="overview">
+  <div class="hero-eyebrow">OPICB · Cross-Border Market Entry · VN → US</div>
+  <h1 class="hero-title">BareSoul<br><span>US Launch</span> Dashboard</h1>
+  <p class="hero-sub">OnPoint Enabler Model · TikTok Shop US via FBT · Vietnamese Body Care entering the $6B US beauty market · FY2026–2027</p>
+
+  <div class="kpi-grid">
+    <div class="kpi-card stagger-1">
+      <div class="kpi-label">GMV Target FY26</div>
+      <div class="kpi-value">$564K</div>
+      <div class="kpi-desc">Net target across all options</div>
+      <span class="kpi-badge badge-gold">22,570 orders</span>
+    </div>
+    <div class="kpi-card stagger-2">
+      <div class="kpi-label">AOV — Avg Order Value</div>
+      <div class="kpi-value">$25</div>
+      <div class="kpi-desc">Industry mature benchmark</div>
+      <span class="kpi-badge badge-gold">Top of sweet spot</span>
+    </div>
+    <div class="kpi-card stagger-3">
+      <div class="kpi-label">SKU Portfolio</div>
+      <div class="kpi-value">16</div>
+      <div class="kpi-desc">13 singles + 3 bundles</div>
+      <span class="kpi-badge badge-gold">5 categories</span>
+    </div>
+    <div class="kpi-card stagger-4">
+      <div class="kpi-label">FBT Cost / Order</div>
+      <div class="kpi-value">$4.91</div>
+      <div class="kpi-desc">US warehouse → FBT → customer</div>
+      <span class="kpi-badge badge-green">Blended rate</span>
+    </div>
+    <div class="kpi-card stagger-5">
+      <div class="kpi-label">Best Option Net P&L</div>
+      <div class="kpi-value">−$27K</div>
+      <div class="kpi-desc">Option 2 — affiliate-led, FY26</div>
+      <span class="kpi-badge badge-red">Investment phase</span>
+    </div>
+    <div class="kpi-card stagger-6">
+      <div class="kpi-label">FY27 GMV Projection</div>
+      <div class="kpi-value">$1.36M</div>
+      <div class="kpi-desc">+141% YoY growth target</div>
+      <span class="kpi-badge badge-green">5% MoM growth</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- REVENUE CHART -->
+<section id="revenue">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">SECTION 01</div>
+      <h2 class="section-title">Monthly <span>Revenue</span> Ramp</h2>
+    </div>
+    <div class="section-note">FY2026 monthly GMV trajectory · TikTok Shop US launch ramp-up</div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card" style="grid-column: 1 / -1;">
+      <div class="chart-title">GMV Monthly Ramp — FY2026 (Jan → Dec)</div>
+      <div class="chart-sub">Option 2 baseline · Affiliate-led model · Starting from $0 in Jan 2026</div>
+      <div class="channel-legend">
+        <div class="legend-item"><div class="legend-dot" style="background: var(--gold);"></div> Monthly GMV</div>
+        <div class="legend-item"><div class="legend-dot" style="background: var(--rose);"></div> Cumulative GMV</div>
+      </div>
+      <div class="chart-wrap-tall">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 24px;">
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-item-label">Peak Month</div>
+        <div class="info-item-value">November · $130K</div>
+        <div class="info-item-sub">11.11 mega sale campaign</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-label">Launch Quarter (Q1)</div>
+        <div class="info-item-value">$26K total GMV</div>
+        <div class="info-item-sub">Foundation + seeding phase</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-label">Q4 2026 GMV</div>
+        <div class="info-item-value">$292K</div>
+        <div class="info-item-sub">52% of full-year total</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-label">Promotion Rate</div>
+        <div class="info-item-value">15% of GMV</div>
+        <div class="info-item-sub">Vouchers + free shipping</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-label">Cancellation Rate</div>
+        <div class="info-item-value">15%</div>
+        <div class="info-item-sub">Returns + cancellations</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-label">NMV FY26</div>
+        <div class="info-item-value">$479K</div>
+        <div class="info-item-sub">After promo + returns</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKU PORTFOLIO -->
+<section id="sku">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">SECTION 02</div>
+      <h2 class="section-title">SKU <span>Portfolio</span></h2>
+    </div>
+    <div class="section-note">16 core SKUs (13 singles + 3 bundles) across 5 categories</div>
+  </div>
+
+  <div class="two-col" style="margin-bottom: 32px;">
+    <div class="chart-card">
+      <div class="chart-title">SKU Distribution by Category</div>
+      <div class="chart-sub">Number of SKUs per category</div>
+      <div class="chart-wrap">
+        <canvas id="skuDonut"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Price Range by Category</div>
+      <div class="chart-sub">Selling price range in USD</div>
+      <div class="chart-wrap">
+        <canvas id="priceBar"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterSKU('all', this)">All SKUs (16)</button>
+    <button class="filter-btn" onclick="filterSKU('body', this)">Body Care (5)</button>
+    <button class="filter-btn" onclick="filterSKU('ua', this)">Underarm (3)</button>
+    <button class="filter-btn" onclick="filterSKU('hair', this)">Hair Care (5)</button>
+    <button class="filter-btn" onclick="filterSKU('bundle', this)">Bundles (3)</button>
+  </div>
+
+  <div class="sku-grid" id="skuGrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- OPTIONS COMPARISON -->
+<section id="options">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">SECTION 03</div>
+      <h2 class="section-title">Strategic <span>Options</span> P&L</h2>
+    </div>
+    <div class="section-note">FY2026 comparison · GMV held constant at $564K · 5 service configurations</div>
+  </div>
+
+  <div class="two-col" style="margin-bottom: 28px;">
+    <div class="chart-card">
+      <div class="chart-title">Net P&L by Option — FY2026</div>
+      <div class="chart-sub">Net revenue after all costs · Investment year</div>
+      <div class="chart-wrap">
+        <canvas id="optionsPnL"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Cost Structure Breakdown</div>
+      <div class="chart-sub">% of GMV · Option 2 baseline</div>
+      <div class="chart-wrap">
+        <canvas id="costRadar"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Options Summary Table</div>
+    <div class="chart-sub">Full P&L comparison across 5 strategic configurations · FY2026</div>
+    <div style="overflow-x: auto; margin-top: 16px;">
+      <table class="options-table">
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Strategy</th>
+            <th>AOV</th>
+            <th>Ads</th>
+            <th>Livestream</th>
+            <th>Aff. Rate</th>
+            <th>GMV</th>
+            <th>Total Cost</th>
+            <th>Net P&L</th>
+            <th>Margin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="opt-name">Option 1</span></td>
+            <td><span class="opt-strategy">Full services, standard rates</span></td>
+            <td>$25</td>
+            <td>15%</td>
+            <td>✓</td>
+            <td>15%</td>
+            <td class="opt-gmv">$666K</td>
+            <td class="opt-gmv">$681K</td>
+            <td class="opt-pnl-neg">−$114K</td>
+            <td class="opt-pnl-neg">−17.1%</td>
+          </tr>
+          <tr class="best">
+            <td><span class="opt-name">Option 2 <span class="best-badge">★ BEST</span></span></td>
+            <td><span class="opt-strategy">Lean model — affiliate-led growth</span></td>
+            <td>$25</td>
+            <td>0%</td>
+            <td>✗</td>
+            <td>20%</td>
+            <td class="opt-gmv">$564K</td>
+            <td class="opt-gmv">$507K</td>
+            <td class="opt-pnl-neg">−$27K</td>
+            <td class="opt-pnl-neg">−4.8%</td>
+          </tr>
+          <tr>
+            <td><span class="opt-name">Option 3</span></td>
+            <td><span class="opt-strategy">Full services, higher AOV</span></td>
+            <td>$30</td>
+            <td>15%</td>
+            <td>✓</td>
+            <td>15%</td>
+            <td class="opt-gmv">$564K</td>
+            <td class="opt-gmv">$596K</td>
+            <td class="opt-pnl-neg">−$116K</td>
+            <td class="opt-pnl-neg">−20.6%</td>
+          </tr>
+          <tr>
+            <td><span class="opt-name">Option 4</span></td>
+            <td><span class="opt-strategy">Drop livestream, keep ads</span></td>
+            <td>$25</td>
+            <td>15%</td>
+            <td>✗</td>
+            <td>15%</td>
+            <td class="opt-gmv">$564K</td>
+            <td class="opt-gmv">$569K</td>
+            <td class="opt-pnl-neg">−$89K</td>
+            <td class="opt-pnl-neg">−15.8%</td>
+          </tr>
+          <tr>
+            <td><span class="opt-name">Option 5 <span class="best-badge">#2</span></span></td>
+            <td><span class="opt-strategy">Drop livestream, higher AOV</span></td>
+            <td>$30</td>
+            <td>15%</td>
+            <td>✗</td>
+            <td>15%</td>
+            <td class="opt-gmv">$564K</td>
+            <td class="opt-gmv">$550K</td>
+            <td class="opt-pnl-neg">−$71K</td>
+            <td class="opt-pnl-neg">−12.5%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top: 24px;">
+    <div class="chart-card">
+      <div class="chart-title">Cost Waterfall — Where Every Dollar Goes</div>
+      <div class="chart-sub">% of GMV · Option 2 baseline · FY2026 full year</div>
+      <div class="cost-bar-list" style="margin-top: 20px;">
+        <div class="cost-row">
+          <div class="cost-label">COGS (35% NMV)</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:29.75%; background:linear-gradient(90deg,#c9a96e,#e8cc99);"></div></div>
+          <div class="cost-pct">29.8%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">FBT Fulfillment</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:19.6%; background:linear-gradient(90deg,#e8a598,#f0c4bb);"></div></div>
+          <div class="cost-pct">19.6%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">Affiliate Commission</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:20%; background:linear-gradient(90deg,#7eb89a,#a0d4ba);"></div></div>
+          <div class="cost-pct">20.0%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">1st Mile Freight</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:8%; background:linear-gradient(90deg,#8a6f47,#b0916b);"></div></div>
+          <div class="cost-pct">8.0%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">TikTok Platform Fee</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:7.02%; background:linear-gradient(90deg,#d97777,#e8a598);"></div></div>
+          <div class="cost-pct">7.0%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">Store Management</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:5%; background:linear-gradient(90deg,#6e8ab8,#90a8d4);"></div></div>
+          <div class="cost-pct">5.0%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">Video Production</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:2.5%; background:linear-gradient(90deg,#9a7eb8,#b89ad0);"></div></div>
+          <div class="cost-pct">2.6%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">Payment Fee</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:1%; background:linear-gradient(90deg,#6e6e6e,#909090);"></div></div>
+          <div class="cost-pct">1.0%</div>
+        </div>
+        <div class="cost-row">
+          <div class="cost-label">Legal & Tax</div>
+          <div class="cost-bar-outer"><div class="cost-bar-inner" style="width:0.54%; background:linear-gradient(90deg,#5e5e5e,#7e7e7e);"></div></div>
+          <div class="cost-pct">0.5%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SCENARIOS -->
+<section id="scenarios">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">SECTION 04</div>
+      <h2 class="section-title">2-Year <span>Scenario</span> Analysis</h2>
+    </div>
+    <div class="section-note">31-month cumulative P&L · Jun 2026 → Dec 2028 · TopDown model</div>
+  </div>
+
+  <div class="scenario-cards" style="margin-bottom: 28px;">
+    <div class="scenario-card">
+      <div class="scenario-name">① Base Case</div>
+      <div class="scenario-value neg">−$52K</div>
+      <div class="scenario-desc">AOV $25, standard cost structure, 31-month cumulative</div>
+      <div class="scenario-params">
+        <div class="scenario-param"><span>AOV</span><span>$25</span></div>
+        <div class="scenario-param"><span>Promotion</span><span>15%</span></div>
+        <div class="scenario-param"><span>COGS</span><span>20%</span></div>
+        <div class="scenario-param"><span>Ads Spend</span><span>16.5%</span></div>
+        <div class="scenario-param"><span>Affiliate</span><span>16.5%</span></div>
+        <div class="scenario-param"><span>FY26 P&L</span><span style="color:var(--red)">−$8K</span></div>
+        <div class="scenario-param"><span>FY27 P&L</span><span style="color:var(--red)">−$41K</span></div>
+      </div>
+    </div>
+    <div class="scenario-card highlight">
+      <div class="scenario-name">② Profitable (KB4) ★</div>
+      <div class="scenario-value pos">+$1.31M</div>
+      <div class="scenario-desc">Higher AOV $50, optimized costs — best-case profitable scenario</div>
+      <div class="scenario-params">
+        <div class="scenario-param"><span>AOV</span><span>$50</span></div>
+        <div class="scenario-param"><span>Promotion</span><span>10%</span></div>
+        <div class="scenario-param"><span>COGS</span><span>15%</span></div>
+        <div class="scenario-param"><span>Ads Spend</span><span>8%</span></div>
+        <div class="scenario-param"><span>Affiliate</span><span>10%</span></div>
+        <div class="scenario-param"><span>FY26 P&L</span><span style="color:var(--green)">+$85K</span></div>
+        <div class="scenario-param"><span>FY27 P&L</span><span style="color:var(--green)">+$396K</span></div>
+      </div>
+    </div>
+    <div class="scenario-card">
+      <div class="scenario-name">③ AOV $70</div>
+      <div class="scenario-value gold">+$355K</div>
+      <div class="scenario-desc">Premium AOV $70 with standard cost structure</div>
+      <div class="scenario-params">
+        <div class="scenario-param"><span>AOV</span><span>$70</span></div>
+        <div class="scenario-param"><span>Promotion</span><span>15%</span></div>
+        <div class="scenario-param"><span>COGS</span><span>20%</span></div>
+        <div class="scenario-param"><span>Ads Spend</span><span>15%</span></div>
+        <div class="scenario-param"><span>Affiliate</span><span>15%</span></div>
+        <div class="scenario-param"><span>FY26 P&L</span><span style="color:var(--green)">+$22K</span></div>
+        <div class="scenario-param"><span>FY27 P&L</span><span style="color:var(--green)">+$84K</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Scenario P&L by Year — Cumulative View</div>
+    <div class="chart-sub">Annual profit/loss by scenario · FY2026 → FY2028</div>
+    <div class="chart-wrap-tall">
+      <canvas id="scenarioChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">SECTION 05</div>
+      <h2 class="section-title">Market Entry <span>Roadmap</span></h2>
+    </div>
+    <div class="section-note">4-phase launch strategy · FY2026–FY2027</div>
+  </div>
+
+  <div class="phases">
+    <div class="phase-item">
+      <div class="phase-num">PHASE 01</div>
+      <div class="phase-name">Foundation</div>
+      <div class="phase-period">M1–3 · Jun–Aug 2026</div>
+      <ul class="phase-items">
+        <li>Hero SKU focus: FREE Scrub 330g</li>
+        <li>10 AI videos/mo via OnPoint tech</li>
+        <li>5–10 micro creators via TAP</li>
+        <li>Brand Mission UGC crowdsourcing</li>
+        <li>Standard BAU LS 3–4×/week</li>
+        <li>Collect first 50+ reviews</li>
+      </ul>
+    </div>
+    <div class="phase-item">
+      <div class="phase-num">PHASE 02</div>
+      <div class="phase-name">Growth</div>
+      <div class="phase-period">M4–6 · Sep–Nov 2026</div>
+      <ul class="phase-items">
+        <li>MCN activate 30+ mid-tier creators</li>
+        <li>20+ videos/mo, full category coverage</li>
+        <li>BAU Dedicated Room LS daily</li>
+        <li>Spark Ads from top UGC</li>
+        <li>All 16 SKUs live on store</li>
+        <li>200+ reviews milestone</li>
+      </ul>
+    </div>
+    <div class="phase-item">
+      <div class="phase-num">PHASE 03</div>
+      <div class="phase-name">Optimize</div>
+      <div class="phase-period">M7–12 · Dec 2026–May 2027</div>
+      <ul class="phase-items">
+        <li>100+ creator army across tiers</li>
+        <li>60 videos/mo (AI + Pro mix)</li>
+        <li>Marathon 12h+ LS for mega events</li>
+        <li>11.11 / 12.12 Mega LS flagship</li>
+        <li>Full-funnel TikTok + Meta ads</li>
+        <li>500+ reviews, CiR target &lt;65%</li>
+      </ul>
+    </div>
+    <div class="phase-item">
+      <div class="phase-num">PHASE 04</div>
+      <div class="phase-name">Expand</div>
+      <div class="phase-period">FY2027 · Jun 2027+</div>
+      <ul class="phase-items">
+        <li>200+ creator scale across all tiers</li>
+        <li>Cross-platform: TikTok → Amazon halo</li>
+        <li>Prime Day × TikTok 7.7 sync</li>
+        <li>Ambassador + community program</li>
+        <li>Category leader in "clean beauty VN"</li>
+        <li>CiR target &lt;42.5%</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- KEY METRICS BY PHASE -->
+  <div style="margin-top: 24px;">
+    <div class="chart-card">
+      <div class="chart-title">Creator Ramp & Content Volume by Phase</div>
+      <div class="chart-sub">Active creators × Monthly video output · Phase 1 → 4</div>
+      <div class="chart-wrap">
+        <canvas id="creatorChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    OPICB · Client001 · BareSoul × OnPoint · TikTok Shop US · VN→US FBT · FY2026–FY2027
+  </div>
+  <div class="footer-right">
+    Data as of March 2026 · Confidential
+  </div>
+</footer>
+
+
+<script>
+// ─── CHART DEFAULTS ───
+Chart.defaults.color = '#7a6e63';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+
+const gold = '#c9a96e';
+const goldLight = '#e8cc99';
+const rose = '#e8a598';
+const green = '#7eb89a';
+const red = '#d97777';
+const blue = '#7ea8c8';
+const purple = '#9a7eb8';
+const muted = '#7a6e63';
+
+// ─── REVENUE CHART ───
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthlyGMV = [28, 275, 12832, 16775, 24353, 38432, 33478, 39933, 89792, 72020, 130289, 106032];
+const cumulative = monthlyGMV.reduce((acc, v, i) => { acc.push((acc[i-1] || 0) + v); return acc; }, []);
+
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'Monthly GMV ($)',
+        data: monthlyGMV,
+        backgroundColor: months.map((_, i) => i === 10 ? gold : 'rgba(201,169,110,0.3)'),
+        borderColor: months.map((_, i) => i === 10 ? goldLight : gold),
+        borderWidth: 1,
+        borderRadius: 4,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Cumulative GMV ($)',
+        data: cumulative,
+        type: 'line',
+        borderColor: rose,
+        backgroundColor: 'rgba(232,165,152,0.08)',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: rose,
+        fill: true,
+        tension: 0.4,
+        yAxisID: 'y1',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', align: 'end', labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8 } },
+      tooltip: {
+        backgroundColor: '#161310',
+        borderColor: 'rgba(201,169,110,0.3)',
+        borderWidth: 1,
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: $${ctx.raw.toLocaleString()}`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: muted } },
+      y: {
+        type: 'linear',
+        position: 'left',
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: muted, callback: v => '$' + (v >= 1000 ? (v/1000).toFixed(0)+'K' : v) }
+      },
+      y1: {
+        type: 'linear',
+        position: 'right',
+        grid: { drawOnChartArea: false },
+        ticks: { color: rose, callback: v => '$' + (v >= 1000 ? (v/1000).toFixed(0)+'K' : v) }
+      }
+    }
+  }
+});
+
+// ─── SKU DONUT ───
+new Chart(document.getElementById('skuDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Body Care', 'Underarm', 'Hair Care', 'Bundles', 'Lips Care'],
+    datasets: [{
+      data: [5, 3, 5, 3, 3],
+      backgroundColor: [gold, green, rose, blue, purple],
+      borderColor: '#161310',
+      borderWidth: 3,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        position: 'right',
+        labels: { padding: 12, usePointStyle: true, pointStyleWidth: 8, color: '#b8a898' }
+      },
+      tooltip: {
+        backgroundColor: '#161310',
+        borderColor: 'rgba(201,169,110,0.3)',
+        borderWidth: 1,
+        callbacks: {
+          label: ctx => ` ${ctx.label}: ${ctx.raw} SKUs`
+        }
+      }
+    }
+  }
+});
+
+// ─── PRICE BAR ───
+new Chart(document.getElementById('priceBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Body Care', 'Underarm', 'Hair Care', 'Bundles'],
+    datasets: [
+      {
+        label: 'Min Price',
+        data: [12.99, 13.99, 7.99, 22.99],
+        backgroundColor: 'rgba(201,169,110,0.3)',
+        borderColor: gold,
+        borderWidth: 1,
+        borderRadius: 3,
+      },
+      {
+        label: 'Max Price',
+        data: [15.99, 13.99, 14.99, 24.99],
+        backgroundColor: 'rgba(201,169,110,0.6)',
+        borderColor: goldLight,
+        borderWidth: 1,
+        borderRadius: 3,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', align: 'end', labels: { padding: 12, usePointStyle: true } },
+      tooltip: {
+        backgroundColor: '#161310',
+        borderColor: 'rgba(201,169,110,0.3)',
+        borderWidth: 1,
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.raw}` }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: muted } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: muted, callback: v => '$' + v },
+        min: 0, max: 30
+      }
+    }
+  }
+});
+
+// ─── OPTIONS PNL ───
+new Chart(document.getElementById('optionsPnL'), {
+  type: 'bar',
+  data: {
+    labels: ['Op 1\nFull Svc', 'Op 2\nAffiliate-Led ★', 'Op 3\nFull+AOV↑', 'Op 4\nNo LS+Ads', 'Op 5\nNo LS+AOV↑'],
+    datasets: [{
+      label: 'Net P&L FY2026 ($)',
+      data: [-114190, -27100, -116083, -89166, -70715],
+      backgroundColor: [
+        'rgba(217,119,119,0.4)', 'rgba(201,169,110,0.6)', 'rgba(217,119,119,0.4)',
+        'rgba(217,119,119,0.35)', 'rgba(217,119,119,0.3)'
+      ],
+      borderColor: [red, gold, red, red, red],
+      borderWidth: 1.5,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#161310',
+        borderColor: 'rgba(201,169,110,0.3)',
+        borderWidth: 1,
+        callbacks: {
+          label: ctx => ` Net P&L: $${ctx.raw.toLocaleString()}`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: muted } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: muted, callback: v => '$' + (v/1000).toFixed(0) + 'K' }
+      }
+    }
+  }
+});
+
+// ─── COST RADAR ───
+new Chart(document.getElementById('costRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['COGS', 'FBT Fulfillment', 'Affiliate', '1st Mile', 'TikTok Fee', 'Store Mgmt', 'Video Prod'],
+    datasets: [
+      {
+        label: 'Option 2 (Lean)',
+        data: [29.75, 19.6, 20, 8, 7.02, 5, 2.6],
+        backgroundColor: 'rgba(201,169,110,0.12)',
+        borderColor: gold,
+        borderWidth: 2,
+        pointBackgroundColor: gold,
+        pointRadius: 4,
+      },
+      {
+        label: 'Option 1 (Full)',
+        data: [29.75, 19.6, 15, 8, 7.02, 5, 2.6],
+        backgroundColor: 'rgba(232,165,152,0.08)',
+        borderColor: rose,
+        borderWidth: 1.5,
+        pointBackgroundColor: rose,
+        pointRadius: 3,
+        borderDash: [4, 2]
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', align: 'end', labels: { padding: 12, usePointStyle: true } },
+    },
+    scales: {
+      r: {
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        angleLines: { color: 'rgba(255,255,255,0.04)' },
+        pointLabels: { color: muted, font: { size: 10 } },
+        ticks: { color: muted, backdropColor: 'transparent', stepSize: 10 },
+        min: 0, max: 35
+      }
+    }
+  }
+});
+
+// ─── SCENARIO CHART ───
+new Chart(document.getElementById('scenarioChart'), {
+  type: 'bar',
+  data: {
+    labels: ['FY2026\n(7 months)', 'FY2027\n(12 months)', 'FY2028\n(12 months)'],
+    datasets: [
+      {
+        label: '① Base Case',
+        data: [-8151, -40884, -3320],
+        backgroundColor: 'rgba(217,119,119,0.4)',
+        borderColor: red,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      },
+      {
+        label: '② Profitable (KB4) ★',
+        data: [84521, 396341, 831842],
+        backgroundColor: 'rgba(201,169,110,0.55)',
+        borderColor: gold,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      },
+      {
+        label: '③ AOV $70',
+        data: [21652, 84096, 249637],
+        backgroundColor: 'rgba(126,184,154,0.4)',
+        borderColor: green,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', align: 'end', labels: { padding: 16, usePointStyle: true } },
+      tooltip: {
+        backgroundColor: '#161310',
+        borderColor: 'rgba(201,169,110,0.3)',
+        borderWidth: 1,
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: $${ctx.raw.toLocaleString()}`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: muted } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: muted, callback: v => '$' + (v >= 1000 || v <= -1000 ? (v/1000).toFixed(0) + 'K' : v) }
+      }
+    }
+  }
+});
+
+// ─── CREATOR CHART ───
+new Chart(document.getElementById('creatorChart'), {
+  type: 'bar',
+  data: {
+    labels: ['P1: Foundation\n(M1-3)', 'P2: Growth\n(M4-6)', 'P3: Optimize\n(M7-12)', 'P4: Expand\n(FY27)'],
+    datasets: [
+      {
+        label: 'Active Creators',
+        data: [10, 30, 100, 200],
+        backgroundColor: 'rgba(201,169,110,0.45)',
+        borderColor: gold,
+        borderWidth: 1.5,
+        borderRadius: 4,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Videos / Month',
+        data: [10, 20, 60, 60],
+        backgroundColor: 'rgba(232,165,152,0.35)',
+        borderColor: rose,
+        borderWidth: 1.5,
+        borderRadius: 4,
+        yAxisID: 'y1',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', align: 'end', labels: { padding: 16, usePointStyle: true } },
+      tooltip: {
+        backgroundColor: '#161310',
+        borderColor: 'rgba(201,169,110,0.3)',
+        borderWidth: 1,
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: muted } },
+      y: {
+        type: 'linear',
+        position: 'left',
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: gold },
+        title: { display: true, text: 'Creators', color: gold, font: { size: 10 } }
+      },
+      y1: {
+        type: 'linear',
+        position: 'right',
+        grid: { drawOnChartArea: false },
+        ticks: { color: rose },
+        title: { display: true, text: 'Videos/mo', color: rose, font: { size: 10 } }
+      }
+    }
+  }
+});
+
+// ─── SKU DATA ───
+const skus = [
+  { name: 'FREE Body & Hair Scrub 330g', price: '$14.99', cat: 'body', tag: 'tag-body', tagLabel: 'Body Care', usp: 'Sea Salt + Tamanu Oil + Rice Bran Oil. No SLS/Parabens. Hero product.', hero: true },
+  { name: 'FREE Body & Scalp Scrub 330g (New)', price: '$14.99', cat: 'body', tag: 'tag-body', tagLabel: 'Body Care', usp: 'Betaine + Panthenol B5. 3-in-1 cleansing formula.', hero: false },
+  { name: 'BLISS Body & Hair Scrub AHA 330g', price: '$15.99', cat: 'body', tag: 'tag-body', tagLabel: 'Body Care', usp: 'Sea Salt + AHA + Argan Oil. Anti-aging angle.', hero: false },
+  { name: 'Glowy Body Peel Solution 50g', price: '$13.99', cat: 'body', tag: 'tag-body', tagLabel: 'Body Care', usp: '3× AHA (Glycolic + Lactic + Mandelic). Dark spots + KP. Active on Amazon.', hero: false },
+  { name: 'JUICY Body Gel AHA 7% 250ml', price: '$12.99', cat: 'body', tag: 'tag-body', tagLabel: 'Body Care', usp: '7% Lactic Acid + 8 Herbal AcneBusters. Body acne solution.', hero: false },
+  { name: 'OMG Underarm Serum Brightening 20g', price: '$13.99', cat: 'ua', tag: 'tag-ua', tagLabel: 'Underarm', usp: '5% Niacinamide + Vit C + Licorice. 24h coverage. Unique niche.', hero: true },
+  { name: 'OMG Underarm Serum Antiperspirant 20g', price: '$13.99', cat: 'ua', tag: 'tag-ua', tagLabel: 'Underarm', usp: 'Aluminum Salt + Niacinamide + Tranexamic. 24h sweat control.', hero: false },
+  { name: 'OMG Underarm Serum Deodorize 20g', price: '$13.99', cat: 'ua', tag: 'tag-ua', tagLabel: 'Underarm', usp: 'Aluminum-free formula. Zinc Salt + IPMP. "Clean" deodorant angle.', hero: false },
+  { name: 'WOW Dry Shampoo 50g', price: '$9.99', cat: 'hair', tag: 'tag-hair', tagLabel: 'Hair Care', usp: 'Corn Starch + Charcoal + Lavender. No aerosol — eco angle.', hero: false },
+  { name: 'WOW Anti-Grease Hair Gel 80g', price: '$11.99', cat: 'hair', tag: 'tag-hair', tagLabel: 'Hair Care', usp: 'Oil-absorbing gel. Instant de-grease in 30s. Viral "oily hair hack".', hero: false },
+  { name: 'WOW Anti-Grease Hair Powder 30g', price: '$11.99', cat: 'hair', tag: 'tag-hair', tagLabel: 'Hair Care', usp: 'No white cast. Volume boost at roots. Bundle with WOW Gel.', hero: false },
+  { name: 'Cloud Styling Hair Foam 240g', price: '$14.99', cat: 'hair', tag: 'tag-hair', tagLabel: 'Hair Care', usp: 'Biotin + Green Tea. 18h hold. No stickiness. Active on Amazon.', hero: false },
+  { name: 'Silicone Scalp Massage Brush 60g', price: '$7.99', cat: 'hair', tag: 'tag-hair', tagLabel: 'Hair Care', usp: 'Anti-hair loss. Stress relief. Great add-on / GWP item.', hero: false },
+  { name: 'Glow-Up Body Set (Scrub + Peel)', price: '$24.99', cat: 'bundle', tag: 'tag-bundle', tagLabel: 'Bundle', usp: 'Hero Scrub + Body Peel. Complete body exfoliation routine. Best for AOV.', hero: true },
+  { name: 'Underarm Glow Kit (Peel + Serum)', price: '$22.99', cat: 'bundle', tag: 'tag-bundle', tagLabel: 'Bundle', usp: 'Peel + Serum step-by-step underarm routine.', hero: false },
+  { name: 'Oil-Free Hair Kit (Gel + Powder + Brush)', price: '$24.99', cat: 'bundle', tag: 'tag-bundle', tagLabel: 'Bundle', usp: 'Complete oil-control hair system. 3-step GRWM content.', hero: false },
+];
+
+function renderSKUs(filter) {
+  const grid = document.getElementById('skuGrid');
+  const filtered = filter === 'all' ? skus : skus.filter(s => s.cat === filter);
+  grid.innerHTML = filtered.map((s, i) => `
+    <div class="sku-card ${s.hero ? 'hero-sku' : ''}" style="animation-delay:${i * 0.04}s">
+      <div class="sku-top">
+        <div class="sku-name">${s.name}</div>
+        <div class="sku-price">${s.price}</div>
+      </div>
+      <div class="sku-meta">
+        <span class="sku-tag ${s.tag}">${s.tagLabel}</span>
+        ${s.hero ? '<span class="sku-tag tag-hero">⭐ HERO</span>' : ''}
+      </div>
+      <div class="sku-usp">${s.usp}</div>
+    </div>
+  `).join('');
+}
+
+function filterSKU(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSKUs(cat);
+}
+
+renderSKUs('all');
+</script>
+</body>
+</html>
